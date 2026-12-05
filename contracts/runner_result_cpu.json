@@ -1,17 +1,27 @@
-﻿{
-  "status": "FAILED",
+{
+  "status": "PASSED",
   "scope": "cpu",
   "command": "python -m pytest -q tests/test_matmul.py",
-  "exit_code": 1,
+  "exit_code": 0,
   "log_file": "logs/cpu_tests.log",
   "manifest": "tests/manifest.json",
   "tests_target": [
     "tests/test_matmul.py"
   ],
   "gpu_required_by_manifest": true,
-  "notes": "CPU test run could not be executed: pytest is not installed in the current Python environment (Python 3.12.6). No dependencies were installed and no source/test files were modified per instructions.",
+  "summary": {
+    "passed": 9,
+    "skipped": 9,
+    "failed": 0,
+    "errors": 0,
+    "duration_seconds": 2.93
+  },
+  "notes": "Local CPU test run completed successfully. GPU/Triton tests were skipped automatically because CUDA is not available; skipped GPU tests mean the Triton GPU implementation was not validated here. No dependencies were installed and no source/test files were modified.",
   "environment": {
     "python": "Python 3.12.6",
-    "pytest_available": false
+    "pytest": "9.2.0",
+    "torch": "2.7.1+cpu",
+    "triton": "3.7.1",
+    "cuda_available": false
   }
 }
