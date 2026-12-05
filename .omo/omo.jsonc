@@ -1,0 +1,19 @@
+{
+  "agents": {
+    "sisyphus": {
+      "model": "opencode/big-pickle"
+    },
+    "prometheus": {
+      "model": "opencode/deepseek-v4.1-flash-free"
+    },
+    "explore": {
+      "model": "opencode/mimo-v2.6-flash-free"
+    },
+    "librarian": {
+      "model": "opencode/mimo-v2.6-flash-free"
+    },
+    "sisyphus-junior": {
+      "model": "opencode/mimo-v2.6-flash-free"
+    }
+  }
+}
