@@ -1,0 +1,39 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.16, pytest-8.4.2, pluggy-1.7.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /content/pytorch-triton-agent-pipeline
+plugins: cov-7.1.0, langsmith-0.16.1, anyio-4.16.0, typeguard-4.6.1, platformdirs-4.14.8
+collecting ... collected 18 items
+
+tests/test_matmul.py::test_pytorch_matmul_result_shape PASSED            [  5%]
+tests/test_matmul.py::test_pytorch_matmul_matches_torch_matmul PASSED    [ 11%]
+tests/test_matmul.py::test_pytorch_matmul_single_row PASSED              [ 16%]
+tests/test_matmul.py::test_pytorch_matmul_zero_values PASSED             [ 22%]
+tests/test_matmul.py::test_pytorch_matmul_non_block_aligned_sizes PASSED [ 27%]
+tests/test_matmul.py::test_pytorch_matmul_raises_on_incompatible_inner_dimensions PASSED [ 33%]
+tests/test_matmul.py::test_pytorch_matmul_raises_on_non_2d_inputs PASSED [ 38%]
+tests/test_matmul.py::test_triton_matmul_raises_on_incompatible_dimensions PASSED [ 44%]
+tests/test_matmul.py::test_triton_matmul_raises_on_non_2d_inputs PASSED  [ 50%]
+tests/test_matmul.py::test_triton_matmul_matches_torch[32-32-32] PASSED  [ 55%]
+tests/test_matmul.py::test_triton_matmul_matches_torch[64-512-32] PASSED [ 61%]
+tests/test_matmul.py::test_triton_matmul_matches_torch[17-33-19] PASSED  [ 66%]
+tests/test_matmul.py::test_triton_matmul_matches_torch[33-257-35] PASSED [ 72%]
+tests/test_matmul.py::test_triton_matmul_matches_torch[1-130-7] PASSED   [ 77%]
+tests/test_matmul.py::test_triton_matmul_matches_torch[31-255-33] PASSED [ 83%]
+tests/test_matmul.py::test_triton_matmul_single_row PASSED               [ 88%]
+tests/test_matmul.py::test_triton_matmul_zero_values PASSED              [ 94%]
+tests/test_matmul.py::test_triton_matmul_non_block_aligned_sizes PASSED  [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.16-final-0 _______________
+
+Name                       Stmts   Miss  Cover
+----------------------------------------------
+src/__init__.py                0      0   100%
+src/ops/__init__.py            0      0   100%
+src/ops/matmul.py              7      0   100%
+src/ops/matmul_triton.py      37     14    62%
+----------------------------------------------
+TOTAL                         44     14    68%
+Coverage XML written to file coverage_gpu.xml
+============================== 18 passed in 6.68s ==============================
