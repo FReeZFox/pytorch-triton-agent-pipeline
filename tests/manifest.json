@@ -1,0 +1,13 @@
+{
+  "operator": "matrix_multiplication",
+  "test_files": [
+    "tests/test_matmul.py"
+  ],
+  "dependencies": [
+    "torch",
+    "pytest",
+    "triton"
+  ],
+  "gpu_required": true,
+  "status": "CREATED"
+}

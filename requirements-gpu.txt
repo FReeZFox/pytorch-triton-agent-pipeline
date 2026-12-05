@@ -1,0 +1,6 @@
+# GPU (CUDA) test dependencies for running Triton tests (pinned; versions selected by compatibility analysis, not runtime-verified)
+# torch and triton versions are paired for PyTorch 2.4.x / Triton 3.0.x compatibility.
+torch==2.4.1
+triton==3.0.0
+pytest==8.3.3
+pytest-cov==5.0.0

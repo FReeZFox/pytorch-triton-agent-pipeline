@@ -1,0 +1,13 @@
+﻿COMMAND: python -m pytest -q tests/test_matmul.py 2>&1
+DATE: 2026-12-05T17:22:38.9638991+03:00
+CWD: C:\Users\danch\Projects\pytorch-triton-agent-pipeline
+
+python.exe : C:\Users\danch\AppData\Local\Programs\Python\Python312\python.exe: No module named pytest
+строка:1 знак:280
++ ...  try { $out = & python -m pytest -q tests/test_matmul.py 2>&1; $exit  ...
++                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\danch\...le named pytest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+EXIT_CODE: 1

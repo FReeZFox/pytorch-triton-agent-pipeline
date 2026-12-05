@@ -1,0 +1,9 @@
+﻿{
+  "status": "CREATED",
+  "files": [
+    "requirements.txt",
+    "requirements-gpu.txt",
+    "README.md"
+  ],
+  "gpu_required": true
+}

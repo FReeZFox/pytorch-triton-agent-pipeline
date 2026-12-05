@@ -1,0 +1,17 @@
+﻿{
+  "status": "FAILED",
+  "scope": "cpu",
+  "command": "python -m pytest -q tests/test_matmul.py",
+  "exit_code": 1,
+  "log_file": "logs/cpu_tests.log",
+  "manifest": "tests/manifest.json",
+  "tests_target": [
+    "tests/test_matmul.py"
+  ],
+  "gpu_required_by_manifest": true,
+  "notes": "CPU test run could not be executed: pytest is not installed in the current Python environment (Python 3.12.6). No dependencies were installed and no source/test files were modified per instructions.",
+  "environment": {
+    "python": "Python 3.12.6",
+    "pytest_available": false
+  }
+}
