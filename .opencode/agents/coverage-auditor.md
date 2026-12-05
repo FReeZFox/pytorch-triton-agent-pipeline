@@ -1,4 +1,3 @@
-cat > .opencode/agents/coverage-auditor.md <<'EOF'
 ---
 description: Анализирует покрытие тестами и формирует итоговый вердикт
 mode: all
@@ -81,4 +80,3 @@ permissions:
 ВЫВОД:
 Создать pipeline_result.json непосредственно в проекте.
 В конце кратко сообщить итоговый статус и процент покрытия.
-EOF

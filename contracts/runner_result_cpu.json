@@ -10,13 +10,14 @@
   ],
   "gpu_required_by_manifest": true,
   "summary": {
-    "passed": 9,
-    "skipped": 9,
+    "total": 26,
+    "passed": 12,
+    "skipped": 14,
     "failed": 0,
     "errors": 0,
-    "duration_seconds": 2.93
+    "duration_seconds": 3.49
   },
-  "notes": "Local CPU test run completed successfully. GPU/Triton tests were skipped automatically because CUDA is not available; skipped GPU tests mean the Triton GPU implementation was not validated here. No dependencies were installed and no source/test files were modified.",
+  "notes": "Local CPU test run completed successfully (exit code 0). Triton is importable, so the three Triton dimension-validation tests and the CPU-tensor device-rejection test executed on CPU and passed. The 14 skipped tests are GPU tests that require CUDA; CUDA is not available in this environment. Skipped GPU tests do NOT validate the Triton GPU kernel. No dependencies were installed and no source or test files were modified.",
   "environment": {
     "python": "Python 3.12.6",
     "pytest": "9.2.0",

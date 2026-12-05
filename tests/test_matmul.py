@@ -136,6 +136,21 @@ def test_pytorch_matmul_raises_on_non_2d_inputs():
         pytorch_matmul(a_3d, b_3d)
 
 
+def test_pytorch_matmul_handles_non_contiguous_inputs():
+    # Эталонная реализация не требует непрерывности памяти: torch.matmul
+    # корректно работает с транспонированным (несмежным) тензором.
+    base = torch.randn(6, 3, dtype=torch.float32)
+    a = base.t()  # (3, 6), несмежный тензор
+    b = torch.randn(6, 4, dtype=torch.float32)
+
+    assert not a.is_contiguous()
+
+    result = pytorch_matmul(a, b)
+
+    assert result.shape == (3, 4)
+    torch.testing.assert_close(result, torch.matmul(a, b), rtol=RTOL, atol=ATOL)
+
+
 # ---------------------------------------------------------------------------
 # Triton: проверка ошибок размерностей (не требует CUDA)
 # ---------------------------------------------------------------------------
@@ -159,6 +174,89 @@ def test_triton_matmul_raises_on_non_2d_inputs():
 
     with pytest.raises(ValueError):
         triton_matmul(a_1d, b)
+
+
+@triton_required
+def test_triton_matmul_raises_on_non_2d_second_input():
+    # Проверяется вторая половина условия A.ndim != 2 or B.ndim != 2.
+    a = torch.randn(3, 2, dtype=torch.float32)
+    b_1d = torch.randn(4, dtype=torch.float32)
+
+    with pytest.raises(ValueError):
+        triton_matmul(a, b_1d)
+
+
+# ---------------------------------------------------------------------------
+# Triton: валидация устройства, dtype и непрерывности памяти
+# ---------------------------------------------------------------------------
+
+
+@triton_required
+def test_triton_matmul_raises_on_cpu_tensors():
+    # Проверка устройства выполняется после проверки размерностей и не
+    # требует доступной CUDA: CPU-тензоры должны быть отвергнуты.
+    a = torch.randn(4, 5, dtype=torch.float32)
+    b = torch.randn(5, 6, dtype=torch.float32)
+
+    with pytest.raises(ValueError):
+        triton_matmul(a, b)
+
+
+@gpu_required
+def test_triton_matmul_raises_when_second_input_on_cpu():
+    # Отдельно проверяем вторую половину условия устройства: A на CUDA,
+    # B на CPU также должно приводить к ValueError до запуска ядра.
+    a = torch.randn((4, 5), device="cuda", dtype=torch.float32)
+    b = torch.randn((5, 6), device="cpu", dtype=torch.float32)
+
+    with pytest.raises(ValueError):
+        triton_matmul(a, b)
+
+
+@gpu_required
+def test_triton_matmul_raises_on_non_float32_inputs():
+    # Ветка dtype проверяется после ветки устройства, поэтому входные
+    # тензоры должны быть на CUDA. float64 не используется намеренно.
+    a = torch.randn((8, 8), device="cuda", dtype=torch.float16)
+    b = torch.randn((8, 8), device="cuda", dtype=torch.float16)
+
+    with pytest.raises(ValueError):
+        triton_matmul(a, b)
+
+
+@gpu_required
+def test_triton_matmul_raises_on_mixed_dtypes():
+    a = torch.randn((8, 8), device="cuda", dtype=torch.float32)
+    b = torch.randn((8, 8), device="cuda", dtype=torch.float16)
+
+    with pytest.raises(ValueError):
+        triton_matmul(a, b)
+
+
+@gpu_required
+def test_triton_matmul_raises_on_non_contiguous_inputs():
+    # Ветка непрерывности памяти проверяется после устройства и dtype,
+    # поэтому используется CUDA и float32.
+    base = torch.randn((6, 4), device="cuda", dtype=torch.float32)
+    a = base.t()  # (4, 6), несмежный тензор
+    b = torch.randn((6, 5), device="cuda", dtype=torch.float32)
+
+    assert not a.is_contiguous()
+
+    with pytest.raises(ValueError):
+        triton_matmul(a, b)
+
+
+@gpu_required
+def test_triton_matmul_raises_on_non_contiguous_second_input():
+    a = torch.randn((4, 6), device="cuda", dtype=torch.float32)
+    base = torch.randn((5, 6), device="cuda", dtype=torch.float32)
+    b = base.t()  # (6, 5), несмежный тензор
+
+    assert not b.is_contiguous()
+
+    with pytest.raises(ValueError):
+        triton_matmul(a, b)
 
 
 # ---------------------------------------------------------------------------

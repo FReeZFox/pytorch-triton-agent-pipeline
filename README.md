@@ -1,21 +1,48 @@
 # PyTorch + Triton Matrix Multiplication (Agent Pipeline)
 
-This repository contains a small matrix-multiplication operator implemented in:
-- `src/ops/matmul.py` — PyTorch reference implementation (`pytorch_matmul`)
-- `src/ops/matmul_triton.py` — Triton GPU kernel implementation (`triton_matmul`)
+This repository contains a small matrix-multiplication operator:
 
-Tests live in `tests/test_matmul.py` and are driven by `tests/manifest.json`.
+- `src/ops/matmul.py` — PyTorch reference implementation (`pytorch_matmul`).
+- `src/ops/matmul_triton.py` — Triton GPU kernel implementation (`triton_matmul`).
+
+Tests live in `tests/test_matmul.py` and are described by `tests/manifest.json`.
+The manifest declares `torch`, `pytest`, `triton` as dependencies and
+`gpu_required: true`.
+
+Because the Triton kernel needs a CUDA device, the suite is split into:
+
+- **CPU tests** — the PyTorch reference implementation; run anywhere with `torch`.
+- **GPU tests** — the Triton kernel; run only when Triton and CUDA are available,
+  otherwise they are skipped automatically. A skipped GPU test does **not** mean
+  the Triton kernel was validated.
 
 ## Dependency files
 
-- `requirements.txt` — local/CPU test dependencies (PyTorch + pytest + pytest-cov). Pinned versions were selected by compatibility analysis of the project imports and test needs; they were **not** verified by running installs in this session.
-- `requirements-gpu.txt` — GPU test dependencies for running the Triton tests (adds `triton`, keeps torch/pytest/pytest-cov). Pinned versions were selected by compatibility analysis (PyTorch 2.4.x pairs with Triton 3.0.x); they were **not** verified by running installs in this session.
+| File | Purpose | Contents |
+| --- | --- | --- |
+| `requirements.txt` | Local / CPU testing (no Triton, no CUDA) | `torch`, `pytest`, `pytest-cov` |
+| `requirements-gpu.txt` | GPU testing with Triton on CUDA | `torch`, `triton`, `pytest`, `pytest-cov` |
 
-> Note: The Triton implementation requires a CUDA-capable GPU and a compatible CUDA-enabled PyTorch build. CPU-only environments can still run the CPU/PyTorch tests; GPU/Triton tests are skipped automatically when Triton or CUDA is unavailable.
+Current pins:
 
-## Install (local / CPU)
+- `requirements.txt`: `torch==2.7.1`, `pytest==8.4.2`, `pytest-cov==7.1.0`
+- `requirements-gpu.txt`: `torch==2.7.1`, `triton==3.3.1`, `pytest==8.4.2`, `pytest-cov==7.1.0`
 
-Create and activate a virtual environment, then install:
+### Version selection basis
+
+- `torch==2.7.1` publishes wheels for Python 3.9–3.13. On Linux x86_64 it is
+  matched with `triton==3.3.1`, so the GPU file pins the two together instead of
+  choosing a Triton version independently.
+- `pytest==8.4.2` and `pytest-cov==7.1.0` support Python 3.9–3.14 and match the
+  versions recorded in the GPU run log (`logs/last_run_gpu.log`).
+- Triton wheels are distributed for Linux x86_64; run GPU tests on Linux/Colab.
+  Windows is not covered by these GPU pins.
+
+These pins were chosen from published package metadata and the project's run
+logs. They were **not** validated by running a fresh `pip install` in this
+session. Python 3.9+ is required; the GPU run log was produced on Python 3.13.
+
+## Install local (CPU) dependencies
 
 ```bash
 python -m venv .venv
@@ -27,12 +54,20 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## Run CPU tests (local)
-
-Runs the PyTorch reference tests. Triton/GPU tests will be skipped when CUDA/Triton is not available.
+For a CPU-only PyTorch wheel (avoids pulling CUDA libraries):
 
 ```bash
-pytest -q
+pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt
+```
+
+## Run CPU tests (local)
+
+Runs the PyTorch reference tests; Triton/GPU tests are skipped when Triton or
+CUDA is unavailable.
+
+```bash
+pytest -q tests/test_matmul.py
 ```
 
 Optional coverage run (CPU scope):
@@ -43,27 +78,33 @@ pytest --cov=src --cov-report=term-missing -q
 
 ## Run GPU tests (Google Colab)
 
-1. Open a Colab notebook and enable a GPU runtime: **Runtime → Change runtime type → GPU**.
-2. Upload/clone this project into the Colab session and `cd` into the project root.
-3. Install GPU dependencies (Colab often has PyTorch preinstalled; installing from `requirements-gpu.txt` ensures `triton`/`pytest`/`pytest-cov` are present. If Colab's preinstalled torch conflicts, install in a clean venv or adjust the torch build to match the Colab CUDA runtime):
+1. Open a Colab notebook and enable a GPU runtime:
+   **Runtime → Change runtime type → GPU**.
+2. Clone/upload this project into the Colab session and `cd` into the project root.
+3. Install the GPU dependencies:
 
-```bash
-pip install -r requirements-gpu.txt
-```
+   ```bash
+   pip install -r requirements-gpu.txt
+   ```
 
-4. Run the tests (GPU tests will execute when Triton + CUDA are available):
+4. Run the tests (GPU tests execute when Triton + CUDA are available):
 
-```bash
-pytest -q
-```
+   ```bash
+   pytest -q tests/test_matmul.py
+   ```
 
-Optional coverage run (GPU):
+   Optional coverage run (GPU):
 
-```bash
-pytest --cov=src --cov-report=term-missing --cov-report=xml:coverage_gpu.xml -q
-```
+   ```bash
+   pytest --cov=src --cov-report=term-missing --cov-report=xml:coverage_gpu.xml -q
+   ```
+
+If Colab's preinstalled PyTorch/Triton pair differs from the pins, either install
+the pinned `torch==2.7.1` / `triton==3.3.1` pair as above or consistently use
+Colab's matching pair instead of mixing versions.
 
 ## Notes
 
-- Source code under `src/` and tests under `tests/` are not modified by this environment setup.
-- No Dockerfile or Triton Inference Server configuration is included.
+- Source code under `src/` and tests under `tests/` are not modified by this
+  environment setup.
+- No Dockerfile and no Triton Inference Server configuration are included.

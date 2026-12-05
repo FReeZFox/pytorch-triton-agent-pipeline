@@ -1,4 +1,19 @@
-# Local/CPU test dependencies (pinned; versions selected by compatibility analysis, not runtime-verified)
-torch==2.4.1
-pytest==8.3.3
-pytest-cov==5.0.0
+# Local / CPU test dependencies
+# Target: running tests/test_matmul.py without CUDA.
+#
+# Imports actually used by the project:
+#   - torch        -> src/ops/matmul.py, src/ops/matmul_triton.py, tests/test_matmul.py
+#   - pytest       -> test runner
+#   - pytest-cov   -> coverage reporting (optional, used by the pipeline)
+#
+# Version selection basis (compatibility analysis only):
+#   - torch 2.7.1 publishes wheels for Python 3.9-3.13.
+#   - pytest 8.4.2 and pytest-cov 7.1.0 support Python 3.9-3.14.
+#   - pytest 8.4.2 / pytest-cov 7.1.0 match the versions recorded in the
+#     GPU run log (logs/last_run_gpu.log) and the local run (logs/cpu_tests.log).
+#
+# These pins were NOT validated by running `pip install` in this session.
+
+torch==2.7.1
+pytest==8.4.2
+pytest-cov==7.1.0

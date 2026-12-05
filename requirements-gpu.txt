@@ -1,6 +1,23 @@
-# GPU (CUDA) test dependencies for running Triton tests (pinned; versions selected by compatibility analysis, not runtime-verified)
-# torch and triton versions are paired for PyTorch 2.4.x / Triton 3.0.x compatibility.
-torch==2.4.1
-triton==3.0.0
-pytest==8.3.3
-pytest-cov==5.0.0
+# GPU (CUDA/Triton) test dependencies
+# Target: running tests/test_matmul.py with an NVIDIA GPU (e.g. Google Colab).
+#
+# Imports actually used by the project:
+#   - torch        -> src/ops/matmul.py, src/ops/matmul_triton.py, tests/test_matmul.py
+#   - triton       -> src/ops/matmul_triton.py (import triton, import triton.language as tl)
+#   - pytest       -> test runner
+#   - pytest-cov   -> coverage reporting (optional, used by the pipeline)
+#
+# Version selection basis (compatibility analysis only):
+#   - torch 2.7.1 pairs with triton 3.3.1 on Linux x86_64 (matched pair), so the
+#     torch/triton pins below are chosen together rather than independently.
+#   - Triton wheels are distributed for Linux x86_64; run GPU tests on Linux/Colab.
+#     Windows is not covered by this pin.
+#   - pytest 8.4.2 / pytest-cov 7.1.0 support Python 3.9-3.14 and match the
+#     versions recorded in logs/last_run_gpu.log.
+#
+# These pins were NOT validated by running `pip install` in this session.
+
+torch==2.7.1
+triton==3.3.1
+pytest==8.4.2
+pytest-cov==7.1.0
