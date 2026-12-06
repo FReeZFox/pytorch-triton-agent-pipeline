@@ -3,7 +3,7 @@
   "scope": "gpu",
   "exit_code": 0,
   "gpu_tests_executed": true,
-  "tests_passed": 18,
+  "tests_passed": 26,
   "coverage_file": "coverage_gpu.xml",
   "log_file": "last_run_gpu.log"
 }
